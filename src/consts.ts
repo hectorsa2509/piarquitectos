@@ -9,6 +9,7 @@ export const SITE = {
   locale: 'es_MX',
   lang: 'es-MX',
   email: 'hola@piarquitectos.com.mx',
+  formspreeId: 'xqpbynae', // https://formspree.io/f/xqpbynae
   phone: '+00 000 000 000',
   address: {
     street: 'Calle Ejemplo 123',

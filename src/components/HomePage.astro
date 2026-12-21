@@ -171,10 +171,12 @@ const alternates = { es: ROUTES.home.es, en: ROUTES.home.en };
       </div>
       <ContactForm
         client:visible
+        formId={SITE.formspreeId}
         email={SITE.email}
+        lang={lang}
         labels={{
           name: t('form.name'), email: t('form.email'), type: t('form.type'), message: t('form.message'),
-          send: t('form.send'), sent: t('form.sent'), subject: t('form.subject'),
+          send: t('form.send'), sending: t('form.sending'), sent: t('form.sent'), error: t('form.error'), subject: t('form.subject'),
           types: [t('s1.t'), t('s2.t'), t('s3.t'), t('s4.t')],
         }}
       />
