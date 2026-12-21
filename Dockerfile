@@ -15,7 +15,8 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 # ---------- Build estático ----------
 FROM base AS build
 ARG SITE_URL=https://www.piarquitectos.com.mx
-ENV SITE_URL=${SITE_URL}
+ARG BASE_PATH=/
+ENV SITE_URL=${SITE_URL} BASE_PATH=${BASE_PATH}
 RUN npm ci
 COPY . .
 RUN npm run build

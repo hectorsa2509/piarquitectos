@@ -3,7 +3,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import { Image, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE } from '../consts';
-import { type Lang, useTranslations, categoryLabel, projectUrl, homeUrl, splitId } from '../i18n/ui';
+import { type Lang, useTranslations, categoryLabel, projectUrl, homeUrl, splitId, withBase } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -31,7 +31,7 @@ const jsonLd = [
     dateCreated: String(data.year),
     locationCreated: { '@type': 'Place', name: data.location },
     genre: categoryLabel(data.category, lang),
-    creator: { '@id': new URL('/#organization', site).href, name: SITE.name },
+    creator: { '@id': new URL(withBase('/#organization'), site).href, name: SITE.name },
     inLanguage: lang,
   },
   {

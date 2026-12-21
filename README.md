@@ -45,3 +45,10 @@ Ej.: `make up SITE_URL=https://midominio.com PORT=9000`
 - Datos del estudio en `src/consts.ts` (email, teléfono, dirección, redes)
 - `public/og-default.png` (imagen al compartir en redes, 1200×630)
 - Las imágenes actuales son placeholders
+
+## Despliegue en GitHub Pages
+El workflow `.github/workflows/deploy.yml` compila y publica el sitio en cada push a `main`.
+- Activación (una sola vez): en GitHub, *Settings → Pages → Build and deployment → Source: **GitHub Actions***.
+- URL: `https://hectorsa2509.github.io/piarquitectos/` (el workflow pasa `BASE_PATH=/piarquitectos` automáticamente).
+- Dominio propio: en *Settings → Pages → Custom domain* pon `www.piarquitectos.com.mx` y un CNAME en el DNS hacia `hectorsa2509.github.io`. El sitio pasa a vivir en `/` sin tocar código.
+- Probar la build de Pages en local: `docker build --target build --build-arg BASE_PATH=/piarquitectos .`

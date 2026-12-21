@@ -7,14 +7,19 @@ export const LOCALE: Record<Lang, { htmlLang: string; og: string }> = {
   en: { htmlLang: 'en', og: 'en_US' },
 };
 
-// Rutas por idioma (la sección de proyectos cambia de nombre en inglés)
+// Ruta base del sitio ('' en dominio propio, '/piarquitectos' en GitHub Pages)
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+/** Antepone la ruta base a una ruta absoluta del sitio: withBase('/logo.svg') */
+export const withBase = (path: string) => `${BASE}${path}`;
+
+// Rutas por idioma (la sección de proyectos cambia de nombre en inglés). Siempre con "/" final.
 export const ROUTES = {
-  home: { es: '/', en: '/en' },
-  project: { es: '/proyectos/', en: '/en/projects/' },
+  home: { es: withBase('/'), en: withBase('/en/') },
+  project: { es: withBase('/proyectos/'), en: withBase('/en/projects/') },
 } as const;
 
-export const projectUrl = (lang: Lang, slug: string) => `${ROUTES.project[lang]}${slug}`;
-export const homeUrl = (lang: Lang, hash = '') => `${ROUTES.home[lang] === '/' ? '' : ROUTES.home[lang]}/${hash}`;
+export const projectUrl = (lang: Lang, slug: string) => `${ROUTES.project[lang]}${slug}/`;
+export const homeUrl = (lang: Lang, hash = '') => `${ROUTES.home[lang]}${hash}`;
 
 export const CATEGORIES: Record<string, Record<Lang, string>> = {
   Remodelación: { es: 'Remodelación', en: 'Remodeling' },

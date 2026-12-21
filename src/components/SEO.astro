@@ -1,6 +1,6 @@
 ---
 import { SITE } from '../consts';
-import { LOCALE, type Lang, useTranslations } from '../i18n/ui';
+import { LOCALE, type Lang, useTranslations, withBase } from '../i18n/ui';
 
 export interface Props {
   lang: Lang;
@@ -14,11 +14,11 @@ export interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { lang, title, image = SITE.ogImage, type = 'website', noindex = false, alternates = {}, jsonLd } = Astro.props;
+const { lang, title, image = withBase(`/${SITE.ogImage}`), type = 'website', noindex = false, alternates = {}, jsonLd } = Astro.props;
 const t = useTranslations(lang);
 const description = Astro.props.description ?? t('site.description');
 const fullTitle = title ? `${title} | ${SITE.name}` : t('site.title');
-const clean = (p: string) => p.replace(/(\/index)?\.html$/, '') || '/';
+const clean = (p: string) => p.replace(/index\.html$/, '');
 const canonical = new URL(clean(Astro.url.pathname), Astro.site);
 const ogImage = new URL(image, Astro.site);
 const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];

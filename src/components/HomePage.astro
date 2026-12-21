@@ -6,7 +6,7 @@ import PortfolioGrid, { type PortfolioItem } from './react/PortfolioGrid';
 import ContactForm from './react/ContactForm';
 import HeroCarousel, { type Slide } from './react/HeroCarousel';
 import { SITE } from '../consts';
-import { type Lang, ROUTES, useTranslations, categoryLabel, projectUrl, splitId, homeUrl } from '../i18n/ui';
+import { type Lang, ROUTES, useTranslations, categoryLabel, projectUrl, splitId, homeUrl, withBase } from '../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -66,12 +66,12 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
     additionalType: 'https://schema.org/ArchitecturalFirm',
-    '@id': new URL('/#organization', site).href,
+    '@id': new URL(withBase('/#organization'), site).href,
     name: SITE.name,
     description: t('site.description'),
     url: new URL(homeUrl(lang), site).href,
-    logo: new URL('/logo-512.png', site).href,
-    image: new URL(SITE.ogImage, site).href,
+    logo: new URL(withBase('/logo-512.png'), site).href,
+    image: new URL(withBase(`/${SITE.ogImage}`), site).href,
     email: SITE.email,
     telephone: SITE.phone,
     address: {

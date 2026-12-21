@@ -21,5 +21,5 @@ export const SITE = {
     instagram: 'https://instagram.com/piarquitectos',
     threads: 'https://www.threads.com/@piarquitectos',
   },
-  ogImage: '/og-default.png',
+  ogImage: 'og-default.png', // relativo a la ruta base
 } as const;
