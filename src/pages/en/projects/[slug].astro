@@ -1,0 +1,28 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ProjectPage from '../../../components/ProjectPage.astro';
+import { LANGS, type Lang, projectUrl, splitId } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const all = await getCollection('proyectos', ({ data }) => !data.draft);
+  return all
+    .filter((p) => splitId(p.id).lang === 'en')
+    .map((p) => {
+      const slug = splitId(p.id).slug;
+      const alternates = Object.fromEntries(
+        (Object.keys(LANGS) as Lang[])
+          .filter((l) => all.some((o) => o.id === `${l}/${slug}`))
+          .map((l) => [l, projectUrl(l, slug)]),
+      );
+      return { params: { slug }, props: { proyecto: p, alternates } };
+    });
+}
+
+interface Props {
+  proyecto: CollectionEntry<'proyectos'>;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { proyecto, alternates } = Astro.props;
+---
+
+<ProjectPage lang="en" proyecto={proyecto} alternates={alternates} />

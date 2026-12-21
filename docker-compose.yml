@@ -1,0 +1,22 @@
+services:
+  dev:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "4321:4321"
+    volumes:
+      - ./src:/app/src
+      - ./public:/app/public
+      - ./astro.config.mjs:/app/astro.config.mjs
+    profiles: ["dev"]
+
+  web:
+    build:
+      context: .
+      target: prod
+      args:
+        SITE_URL: ${SITE_URL:-https://www.piarquitectos.com.mx}
+    ports:
+      - "${PORT:-8088}:80"
+    restart: unless-stopped

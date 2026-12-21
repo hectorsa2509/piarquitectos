@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12.5 12.5 124 124" role="img" aria-label="PI Arquitectos">
+  <circle cx="74.5" cy="74.5" r="62" fill="#880016"/>
+  <g fill="#fff">
+    <rect x="44" y="45" width="62" height="9"/>
+    <rect x="54" y="45" width="8" height="61"/>
+    <path d="M88 45H96V88A10 10 0 0 0 106 98V106A18 18 0 0 1 88 88Z"/>
+  </g>
+</svg>

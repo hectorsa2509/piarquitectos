@@ -1,0 +1,42 @@
+---
+import { SITE } from '../consts';
+import Logo from './Logo.astro';
+import { LANGS, type Lang, homeUrl, useTranslations } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+}
+const { lang, alternates = {} } = Astro.props;
+const t = useTranslations(lang);
+const nav = [
+  { hash: '#proyectos', label: t('nav.projects') },
+  { hash: '#estudio', label: t('nav.studio') },
+  { hash: '#servicios', label: t('nav.services') },
+  { hash: '#contacto', label: t('nav.contact') },
+];
+---
+
+<header class="header">
+  <div class="container header__inner">
+    <a href={homeUrl(lang)} class="logo" aria-label={`${SITE.name} — ${t('nav.home')}`}>
+      <Logo size={36} /><span class="logo__text">Arquitectos</span>
+    </a>
+    <div class="header__right">
+      <nav aria-label={t('nav.main')}>
+        <ul class="nav">
+          {nav.map((item) => <li><a href={homeUrl(lang, item.hash)}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+      <ul class="langs" aria-label={t('lang.switch')}>
+        {(Object.keys(LANGS) as Lang[]).map((l) =>
+          l === lang ? (
+            <li><span aria-current="true">{l.toUpperCase()}</span></li>
+          ) : (
+            <li><a href={alternates[l] ?? homeUrl(l)} hreflang={l} lang={l} title={LANGS[l]}>{l.toUpperCase()}</a></li>
+          ),
+        )}
+      </ul>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,85 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../consts';
+import { type Lang, useTranslations, categoryLabel, projectUrl, homeUrl, splitId } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  proyecto: CollectionEntry<'proyectos'>;
+  alternates: Partial<Record<Lang, string>>;
+}
+
+const { lang, proyecto, alternates } = Astro.props;
+const t = useTranslations(lang);
+const { data } = proyecto;
+const slug = splitId(proyecto.id).slug;
+const { Content } = await render(proyecto);
+const og = await getImage({ src: data.cover, width: 1200, height: 630, format: 'jpg', fit: 'cover' });
+const site = Astro.site!;
+const url = new URL(projectUrl(lang, slug), site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: data.title,
+    description: data.description,
+    image: new URL(og.src, site).href,
+    url,
+    dateCreated: String(data.year),
+    locationCreated: { '@type': 'Place', name: data.location },
+    genre: categoryLabel(data.category, lang),
+    creator: { '@id': new URL('/#organization', site).href, name: SITE.name },
+    inLanguage: lang,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('project.home'), item: new URL(homeUrl(lang), site).href },
+      { '@type': 'ListItem', position: 2, name: t('nav.projects'), item: new URL(homeUrl(lang, '#proyectos'), site).href },
+      { '@type': 'ListItem', position: 3, name: data.title, item: url },
+    ],
+  },
+];
+---
+
+<BaseLayout lang={lang} title={data.title} description={data.description} image={og.src} type="article" alternates={alternates} jsonLd={jsonLd}>
+  <article class="project">
+    <header class="container project__head">
+      <nav aria-label={t('project.crumbs')} class="crumbs">
+        <a href={homeUrl(lang)}>{t('project.home')}</a> / <a href={homeUrl(lang, '#proyectos')}>{t('nav.projects')}</a> / <span aria-current="page">{data.title}</span>
+      </nav>
+      <h1>{data.title}</h1>
+      <dl class="project__facts">
+        <div><dt>{t('project.category')}</dt><dd>{categoryLabel(data.category, lang)}</dd></div>
+        <div><dt>{t('project.location')}</dt><dd>{data.location}</dd></div>
+        <div><dt>{t('project.year')}</dt><dd>{data.year}</dd></div>
+        {data.area && <div><dt>{t('project.area')}</dt><dd>{data.area}</dd></div>}
+      </dl>
+    </header>
+
+    <figure class="project__cover">
+      <Image src={data.cover} alt={data.coverAlt} widths={[800, 1280, 1920]} sizes="(min-width: 1240px) 1240px, 100vw" loading="eager" fetchpriority="high" />
+    </figure>
+
+    <div class="container prose project__body">
+      <Content />
+    </div>
+
+    {data.gallery.length > 0 && (
+      <div class="container gallery">
+        {data.gallery.map((g) => (
+          <figure>
+            <Image src={g.src} alt={g.alt} widths={[600, 1000, 1400]} sizes="(min-width: 900px) 50vw, 100vw" />
+            <figcaption>{g.alt}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
+
+    <div class="container project__back"><a href={homeUrl(lang, '#proyectos')} class="btn btn--ghost">{t('project.back')}</a></div>
+  </article>
+</BaseLayout>

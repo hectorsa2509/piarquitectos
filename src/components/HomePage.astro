@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PortfolioGrid, { type PortfolioItem } from './react/PortfolioGrid';
+import ContactForm from './react/ContactForm';
+import HeroCarousel, { type Slide } from './react/HeroCarousel';
+import { SITE } from '../consts';
+import { type Lang, ROUTES, useTranslations, categoryLabel, projectUrl, splitId, homeUrl } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const proyectos = (
+  await getCollection('proyectos', ({ id, data }) => !data.draft && splitId(id).lang === lang)
+).sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year);
+
+const items: PortfolioItem[] = await Promise.all(
+  proyectos.map(async (p) => {
+    const slug = splitId(p.id).slug;
+    const img = await getImage({ src: p.data.cover, width: 1200, widths: [600, 900, 1200], format: 'webp', quality: 80 });
+    return {
+      slug,
+      href: projectUrl(lang, slug),
+      title: p.data.title,
+      category: categoryLabel(p.data.category, lang),
+      location: p.data.location,
+      year: p.data.year,
+      image: {
+        src: img.src,
+        srcset: img.srcSet.attribute,
+        width: Number(img.attributes.width ?? 1200),
+        height: Number(img.attributes.height ?? 750),
+        alt: p.data.coverAlt,
+      },
+    };
+  }),
+);
+
+const slides: Slide[] = await Promise.all(
+  [...proyectos]
+    .sort((a, b) => Number(b.data.featured) - Number(a.data.featured))
+    .map(async (p) => {
+      const slug = splitId(p.id).slug;
+      const img = await getImage({ src: p.data.cover, width: 1920, widths: [800, 1280, 1920], format: 'webp', quality: 80 });
+      return {
+        slug,
+        href: projectUrl(lang, slug),
+        title: p.data.title,
+        meta: `${categoryLabel(p.data.category, lang)} · ${p.data.location} · ${p.data.year}`,
+        image: {
+          src: img.src,
+          srcset: img.srcSet.attribute,
+          width: Number(img.attributes.width ?? 1920),
+          height: Number(img.attributes.height ?? 1080),
+          alt: p.data.coverAlt,
+        },
+      };
+    }),
+);
+
+const site = Astro.site!;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    additionalType: 'https://schema.org/ArchitecturalFirm',
+    '@id': new URL('/#organization', site).href,
+    name: SITE.name,
+    description: t('site.description'),
+    url: new URL(homeUrl(lang), site).href,
+    logo: new URL('/logo-512.png', site).href,
+    image: new URL(SITE.ogImage, site).href,
+    email: SITE.email,
+    telephone: SITE.phone,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: SITE.address.street,
+      addressLocality: SITE.address.city,
+      addressRegion: SITE.address.region,
+      postalCode: SITE.address.postalCode,
+      addressCountry: SITE.address.country,
+    },
+    sameAs: Object.values(SITE.social),
+    founder: { '@type': 'Person', name: SITE.founder },
+    areaServed: { '@type': 'City', name: 'Ciudad de México' },
+    knowsAbout: [t('s1.t'), t('s2.t'), t('s3.t'), t('s4.t')],
+  },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: new URL(homeUrl(lang), site).href, inLanguage: lang },
+];
+
+const servicios = (['s1', 's2', 's3', 's4'] as const).map((k, i) => ({
+  n: String(i + 1).padStart(2, '0'),
+  t: t(`${k}.t`),
+  d: t(`${k}.d`),
+}));
+const alternates = { es: ROUTES.home.es, en: ROUTES.home.en };
+---
+
+<BaseLayout lang={lang} alternates={alternates} jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="container">
+      <div class="hero__inner">
+        <p class="eyebrow">{t('hero.eyebrow')}</p>
+        <h1 class="hero__title">{t('hero.title1')}<br />{t('hero.title2')}</h1>
+        <div class="hero__row">
+          <p class="hero__lead">{t('site.description')}</p>
+          <div class="hero__actions">
+            <a href="#proyectos" class="btn">{t('hero.cta')}</a>
+            <a href="#contacto" class="btn btn--ghost">{t('hero.cta2')}</a>
+          </div>
+        </div>
+      </div>
+      <HeroCarousel
+        client:load
+        slides={slides}
+        interval={5000}
+        labels={{ region: t('carousel.label'), of: t('carousel.of'), prev: t('carousel.prev'), next: t('carousel.next'), pause: t('carousel.pause'), play: t('carousel.play') }}
+      />
+    </div>
+  </section>
+
+  <section id="proyectos" class="section" aria-labelledby="proyectos-title">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">{t('portfolio.eyebrow')}</p>
+        <h2 id="proyectos-title">{t('portfolio.title')}</h2>
+      </header>
+      <PortfolioGrid client:visible items={items} allLabel={t('portfolio.all')} filterLabel={t('portfolio.filter')} />
+    </div>
+  </section>
+
+  <section id="estudio" class="section section--dark" aria-labelledby="estudio-title">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">{t('studio.eyebrow')}</p>
+        <h2 id="estudio-title">{t('studio.title')}</h2>
+      </div>
+      <div class="prose">
+        <p>{t('studio.p1')}</p>
+        <p>{t('studio.p2', { founder: SITE.founder })}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="servicios" class="section" aria-labelledby="servicios-title">
+    <div class="container">
+      <header class="section__head">
+        <p class="eyebrow">{t('services.eyebrow')}</p>
+        <h2 id="servicios-title">{t('services.title')}</h2>
+      </header>
+      <ol class="services">
+        {servicios.map((s) => (
+          <li class="service">
+            <span class="service__n">{s.n}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="contacto" class="section section--muted" aria-labelledby="contacto-title">
+    <div class="container split">
+      <div>
+        <p class="eyebrow">{t('contact.eyebrow')}</p>
+        <h2 id="contacto-title">{t('contact.title')}</h2>
+        <p class="muted" set:html={t('contact.text', { email: `<a href="mailto:${SITE.email}">${SITE.email}</a>` })} />
+      </div>
+      <ContactForm
+        client:visible
+        email={SITE.email}
+        labels={{
+          name: t('form.name'), email: t('form.email'), type: t('form.type'), message: t('form.message'),
+          send: t('form.send'), sent: t('form.sent'), subject: t('form.subject'),
+          types: [t('s1.t'), t('s2.t'), t('s3.t'), t('s4.t')],
+        }}
+      />
+    </div>
+  </section>
+</BaseLayout>

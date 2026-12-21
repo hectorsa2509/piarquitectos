@@ -1,0 +1,36 @@
+---
+import { SITE } from '../consts';
+import Logo from './Logo.astro';
+import { type Lang, homeUrl, useTranslations } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+const nav = [
+  { hash: '#proyectos', label: t('nav.projects') },
+  { hash: '#estudio', label: t('nav.studio') },
+  { hash: '#servicios', label: t('nav.services') },
+  { hash: '#contacto', label: t('nav.contact') },
+];
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div>
+      <p class="logo"><Logo size={44} /><span class="logo__text">Arquitectos</span></p>
+      <address>
+        {SITE.address.street}<br />{SITE.address.postalCode} {SITE.address.city}<br />
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </address>
+    </div>
+    <nav aria-label={t('footer.nav')}>
+      <ul>{nav.map((i) => <li><a href={homeUrl(lang, i.hash)}>{i.label}</a></li>)}</ul>
+    </nav>
+    <ul>
+      <li><a href={SITE.social.instagram} rel="me noopener" target="_blank">Instagram</a></li>
+      <li><a href={SITE.social.threads} rel="me noopener" target="_blank">Threads</a></li>
+    </ul>
+  </div>
+  <div class="container footer__legal">© {year} {SITE.name}. {t('footer.rights')}</div>
+</footer>
